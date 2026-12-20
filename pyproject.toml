@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "permit-mcp"
-version = "0.5.0"
+version = "0.6.0"
 description = "Permit-controlled MCP execution layer"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -14,6 +14,7 @@ dependencies = ["fastapi>=0.110,<1", "uvicorn[standard]>=0.29,<1", "pydantic>=2.
 [project.scripts]
 permit-mcp = "src.mcp.server:main"
 permit-mcp-upstream = "src.upstream.cli:main"
+permit-mcp-approvals = "src.control.approvals_cli:main"
 
 [tool.setuptools.packages.find]
 include = ["src*"]

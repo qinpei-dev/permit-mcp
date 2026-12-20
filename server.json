@@ -3,7 +3,7 @@
   "name": "io.github.qinpei-dev/permit-mcp",
   "title": "PermitMCP",
   "description": "Permit-controlled MCP execution for selected local stdio tools",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "repository": {
     "url": "https://github.com/qinpei-dev/permit-mcp",
     "source": "github"
@@ -12,10 +12,11 @@
     {
       "registryType": "pypi",
       "identifier": "permit-mcp",
-      "version": "0.5.0",
+      "version": "0.6.0",
       "transport": {"type": "stdio"},
       "environmentVariables": [
         {"name": "PERMITMCP_UPSTREAM_CONFIG", "description": "Absolute path to trusted local upstream configuration", "isRequired": false, "format": "string"},
+        {"name": "PERMITMCP_DB", "description": "Absolute path to the SQLite approval database shared with permit-mcp-approvals", "isRequired": false, "format": "string"},
         {"name": "PERMITMCP_UPSTREAM_APPROVAL_TOKEN", "description": "Separate private approval secret when using an upstream", "isRequired": false, "format": "string", "isSecret": true}
       ]
     }

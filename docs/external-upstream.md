@@ -23,6 +23,18 @@ Prefer injecting the approval secret into the local server process without expos
 
 The client calls `upstream_tools`, then `upstream_call` with `tool="get_current_time"` and `arguments={"timezone":"UTC"}`. For `convert_time`, call `upstream_call` with `{"source_timezone":"UTC","time":"12:00","target_timezone":"Asia/Shanghai"}`. The first response is `review` plus an `action_id`; an authorized reviewer calls `upstream_approve` with that exact ID and the separate secret. Unknown tools, invalid arguments, and `deny` rules never call upstream. The result contains the actual MCP `CallToolResult` serialized as JSON. An upstream `isError` or process failure becomes a generic control error; raw stderr and credentials are not returned.
 
+## Approve outside the Agent session (v0.6.0)
+
+Set `PERMITMCP_DB` to an absolute SQLite file path and leave `PERMITMCP_UPSTREAM_APPROVAL_TOKEN` unset. The client then has no approval tool. A `review` call returns an `action_id`, and a person decides in a separate terminal:
+
+```bash
+permit-mcp-approvals --db ABSOLUTE_DB_PATH list
+permit-mcp-approvals --db ABSOLUTE_DB_PATH approve ACTION_ID
+permit-mcp-approvals --db ABSOLUTE_DB_PATH log
+```
+
+The client calls `upstream_resume` with that `action_id`; policy runs again and the action executes at most once. Pending and approved actions expire after one hour. An action interrupted while executing is never retried automatically. The database holds the proposed arguments, so keep the file private; an Agent that can run shell commands as the same OS user could also run this CLI.
+
 For a local interactive run outside an MCP host:
 
 ```bash
@@ -35,4 +47,4 @@ The deterministic policy runs before any upstream execution. Permits bind the en
 
 Run `python -m pytest -q tests/test_configured_upstream.py` after installing the pinned independent server. The test launches its real process, initializes MCP, discovers tools, calls both selected tools, and exercises denial, review, approval, replay, argument tampering, and upstream errors. Without the optional server dependency the independent-process cases skip; a skip is not integration evidence.
 
-This integration supports one local stdio server per PermitMCP process. It does not sandbox upstream code or inspect its side effects. Do not connect an untrusted executable, grant it unnecessary OS permissions, or assume the input schema captures every semantic risk. Review rules are owner-selected; choosing `allow` for a dangerous tool is dangerous. Approval and permit state are in memory, lost on restart, and not suitable for shared multi-user deployments. The older `agent_run` workflow remains a separate path. Remote HTTP transport and automatic arbitrary server configuration are unsupported.
+This integration supports one local stdio server per PermitMCP process. It does not sandbox upstream code or inspect its side effects. Do not connect an untrusted executable, grant it unnecessary OS permissions, or assume the input schema captures every semantic risk. Review rules are owner-selected; choosing `allow` for a dangerous tool is dangerous. Without `PERMITMCP_DB`, approvals are in memory and lost on restart. Permits are always in memory. Neither mode is suitable for shared multi-user deployments. The older `agent_run` workflow remains a separate path. Remote HTTP transport and automatic arbitrary server configuration are unsupported.

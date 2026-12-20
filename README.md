@@ -256,7 +256,7 @@ The API is available at `http://localhost:8000`. Docker Compose binds the host p
 - Protected HTTP endpoints use separate Bearer tokens for execution and approval. This is a two-role shared-secret boundary, not a multi-user identity system or proof that a human reviewed an action. A holder of the approval token can approve a matching pending action; `run_id` and `action_id` alone grant no permission. Rotate exposed tokens and use TLS and an appropriate access gateway for remote deployments.
 - Keep the approval token out of Agent prompts, tools, logs, and MCP client configuration. The stdio MCP server has a separate local-process trust boundary and is not changed by HTTP authentication; launch it only for trusted local clients.
 - Real JEV requests go directly from your server to `https://api.typesafe.ai/v1/systemone` over HTTPS.
-- The local path policy is not operating-system isolation. Approval and permits are in memory, and the upstream sample is not a production MCP proxy.
+- The local path policy is not operating-system isolation. Permits are in memory; upstream approvals are persisted only when `PERMITMCP_DB` is set. The upstream sample is not a production MCP proxy.
 
 ## Contributing
 
