@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.0] - Unreleased
+
+- Upstream approvals can be stored in SQLite (`PERMITMCP_DB`), so a pending action survives a server restart and expires after one hour.
+- Added the `permit-mcp-approvals` CLI (`list`, `approve`, `reject`, `log`) and the `upstream_resume` MCP tool. A person decides in a separate terminal; the Agent can only resume an approved action, once.
+- `upstream_approve` is registered only when `PERMITMCP_UPSTREAM_APPROVAL_TOKEN` is set, so an Agent's client can run without any approval tool.
+- Added an audit log that records the argument digest, never the arguments.
+
 ## [0.5.0] - 2026-09-29
 
 - Added owner-configured stdio MCP discovery and permit-gated calls for selected external tools, with schema validation and deterministic allow/review/deny rules.

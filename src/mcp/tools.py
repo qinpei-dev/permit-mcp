@@ -9,6 +9,7 @@ from mcp.server.fastmcp import FastMCP
 
 from ..agent import ControlledAgentRunner
 from ..composition import create_controlled_agent
+from ..control.approvals import ApprovalStore
 from ..control.models import ActionProposal
 from ..core.decision import DecisionEngine
 from ..jev.client import JEVClient
@@ -92,11 +93,12 @@ def create_mcp_server(
     if config_path:
         upstream = ConfiguredUpstream.from_file(config_path)
         approval_token = os.getenv("PERMITMCP_UPSTREAM_APPROVAL_TOKEN")
-        if not approval_token:
+        db_path = os.getenv("PERMITMCP_DB")
+        if not approval_token and not db_path:
             raise ValueError(
-                "PERMITMCP_UPSTREAM_APPROVAL_TOKEN is required for configured upstream"
+                "configured upstream requires PERMITMCP_DB or PERMITMCP_UPSTREAM_APPROVAL_TOKEN"
             )
-        pending = {}
+        store = ApprovalStore(db_path or ":memory:")
         init_lock = asyncio.Lock()
 
         async def ready():
@@ -118,8 +120,9 @@ def create_mcp_server(
                 tool=tool, arguments=arguments, description="MCP client upstream call"
             )
             result = await upstream.chain.run(proposal)
+            store.log(proposal, result.status)
             if result.status == "review":
-                pending[proposal.action_id] = (proposal, result)
+                store.add(proposal, result)
             return {
                 "status": result.status,
                 "action_id": proposal.action_id if result.status == "review" else None,
@@ -127,21 +130,41 @@ def create_mcp_server(
                 "error": result.error,
             }
 
-        @server.tool()
-        async def upstream_approve(action_id: str, approval_token: str) -> dict:
-            """Approve an exact pending upstream action using the separate local approval secret."""
-            if not secrets.compare_digest(
-                approval_token, os.getenv("PERMITMCP_UPSTREAM_APPROVAL_TOKEN", "")
-            ):
-                raise PermissionError("invalid approval token")
-            if action_id not in pending:
-                raise ValueError("unknown pending action")
-            proposal, reviewed = pending.pop(action_id)
+        def execute_claimed(claimed) -> dict:
+            proposal, reviewed = claimed
             result = upstream.chain.approve(proposal, reviewed)
+            store.finish(proposal.action_id, result.status)
+            store.log(proposal, result.status)
             return {
                 "status": result.status,
                 "result": result.tool_result.output if result.tool_result else None,
                 "error": result.error,
             }
+
+        @server.tool()
+        async def upstream_resume(action_id: str) -> dict:
+            """Execute a reviewed action once after it was approved outside this session."""
+            await ready()
+            claimed = store.claim(action_id, "approved")
+            if claimed is None:
+                return {"status": store.status(action_id) or "unknown", "result": None, "error": None}
+            return execute_claimed(claimed)
+
+        # Without a token the Agent's client has no approval tool at all.
+        if approval_token:
+
+            @server.tool()
+            async def upstream_approve(action_id: str, approval_token: str) -> dict:
+                """Approve an exact pending upstream action using the separate local approval secret."""
+                if not secrets.compare_digest(
+                    approval_token, os.getenv("PERMITMCP_UPSTREAM_APPROVAL_TOKEN", "")
+                ):
+                    raise PermissionError("invalid approval token")
+                await ready()
+                claimed = store.claim(action_id, "pending")
+                if claimed is None:
+                    raise ValueError("unknown pending action")
+                store.log(claimed[0], "approved")
+                return execute_claimed(claimed)
 
     return server
