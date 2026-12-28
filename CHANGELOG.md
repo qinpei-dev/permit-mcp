@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.8.0] - 2026-12-29
+
+- Added opt-in Gemini Decision 2 text Choice support. Set `PERMITMCP_PROVIDER=gemini` with a separate `GEMINI_API_KEY`. Automatic provider selection is unchanged.
+- Published 180 live choices on 60 paired When2Call questions, including unnecessary call counts, latency and per-question data. JEV 1.16 picked the fewest unnecessary calls in this sample.
+- Added a repeatable three-provider evaluation runner. Configured third-party tools continue to use local policy and independent approval.
+
 ## [0.7.0] - 2026-12-29
 
 - Choose a TypeSafe Jev version with `JEV_MODEL`. Existing installations keep `jev-latest` and automatic offline mode when no JEV key is configured.

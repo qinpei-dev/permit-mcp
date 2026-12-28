@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "permit-mcp"
-version = "0.7.0"
+version = "0.8.0"
 description = "JEV decisions, skill routing and human approval for MCP agents"
 readme = "README.md"
 requires-python = ">=3.11"

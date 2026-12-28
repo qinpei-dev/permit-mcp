@@ -1,11 +1,11 @@
-# 接入本地 stdio 服务 · v0.7.0
+# 接入本地 stdio 服务 · v0.8.0
 
 ## 安装
 
 在 Python 3.11 或更新版本的虚拟环境里安装网关和一个独立的时间服务。
 
 ```bash
-python -m pip install "git+https://github.com/qinpei-dev/permit-mcp.git@v0.7.0"
+python -m pip install "git+https://github.com/qinpei-dev/permit-mcp.git@v0.8.0"
 python -m pip install mcp-server-time==2026.8.18
 ```
 

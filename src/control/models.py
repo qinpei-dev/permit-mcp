@@ -76,7 +76,7 @@ class ControlDecision(BaseModel):
     outcome: DecisionOutcome
     confidence: float | None = Field(default=None, ge=0, le=1)
     reason: str
-    source: Literal["jev", "celeris", "policy", "confidence", "caller"]
+    source: Literal["jev", "celeris", "gemini", "policy", "confidence", "caller"]
 
 
 class ExecutionPermit(BaseModel):
@@ -87,7 +87,7 @@ class ExecutionPermit(BaseModel):
     tool: str
     decision: DecisionOutcome
     approved: bool
-    approval_source: Literal["jev", "celeris", "policy", "caller"]
+    approval_source: Literal["jev", "celeris", "gemini", "policy", "caller"]
     proposal_digest: str
     issued_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
     expires_at: datetime

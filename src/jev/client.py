@@ -16,12 +16,16 @@ class JEVClient(ABC):
         """Keep legacy auto mode. Explicit hosted providers require their own key."""
         load_dotenv()
         provider = os.getenv("PERMITMCP_PROVIDER", "auto").strip().lower()
+        if provider == "gemini":
+            from .typesafe import GeminiDecisionClient
+
+            return GeminiDecisionClient(os.getenv("GEMINI_API_KEY", ""))
         if provider == "celeris":
             from .typesafe import CelerisClient
 
             return CelerisClient(os.getenv("CELERIS_API_KEY", ""))
         if provider not in {"auto", "jev", "mock"}:
-            raise ValueError("PERMITMCP_PROVIDER must be auto, jev, celeris or mock")
+            raise ValueError("PERMITMCP_PROVIDER must be auto, jev, celeris, gemini or mock")
         api_key = os.getenv("JEV_API_KEY", "").strip() if provider != "mock" else ""
         if api_key or provider == "jev":
             from .typesafe import TypeSafeJEVClient

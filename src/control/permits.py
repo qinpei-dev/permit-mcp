@@ -28,7 +28,7 @@ class ExecutionPermitAuthority:
             raise PermitError("decision does not match the action contents")
         if (
             decision.outcome == DecisionOutcome.ALLOW
-            and decision.source in {"jev", "celeris", "policy"}
+            and decision.source in {"jev", "celeris", "gemini", "policy"}
             and decision.source == approval_source
         ):
             approved = True
