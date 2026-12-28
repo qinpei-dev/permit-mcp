@@ -1,31 +1,46 @@
-# Configured external stdio MCP server (v0.5.0)
+# Connect a local stdio server · v0.6.0
 
-This path controls selected tools from one trusted local stdio server. It is a bounded integration, not a universal proxy. The owner installs and configures the upstream process; remote MCP calls cannot set a command, arguments, environment, or rules.
+## Install
 
-## Install and run
-
-Use Python 3.11 or later:
+In a Python 3.11+ virtual environment, install the gateway and a separate time server.
 
 ```bash
-python -m pip install "git+https://github.com/qinpei-dev/permit-mcp.git@v0.5.0"
+python -m pip install "git+https://github.com/qinpei-dev/permit-mcp.git@v0.6.0"
 python -m pip install mcp-server-time==2026.8.18
 ```
 
-Copy `examples/time-server.json.example` to a private local file. Replace `command` with the absolute path to the Python executable where `mcp-server-time` is installed. The file selects discovered `get_current_time` as `allow` and `convert_time` as `review`. `env` maps upstream variable names to existing *local* environment variable names, never credential values; missing values fail startup. This example needs none.
+Save [time-server.json.example](../examples/time-server.json.example) as a private JSON file. Replace `command` with the absolute path printed by `python -c "import sys; print(sys.executable)"`. On Windows use forward slashes in JSON paths. Only the operator chooses the executable, arguments and tool rules. The upstream config's `env` maps variable names to existing local environment variable names. This example needs none.
 
-Set `PERMITMCP_UPSTREAM_CONFIG` to the absolute config path and `PERMITMCP_UPSTREAM_APPROVAL_TOKEN` to a long private value, then start `permit-mcp`. A minimal MCP host entry is:
+## Configure the MCP host
+
+Replace both placeholders with absolute paths. Use a private database per upstream, in a directory you can write to. If the host cannot find `permit-mcp`, specify the absolute path to the installed executable. Leave `PERMITMCP_UPSTREAM_APPROVAL_TOKEN` unset.
 
 ```json
-{"mcpServers":{"permit-mcp":{"command":"permit-mcp","args":[],"env":{"PERMITMCP_UPSTREAM_CONFIG":"ABSOLUTE_PRIVATE_CONFIG_PATH","PERMITMCP_UPSTREAM_APPROVAL_TOKEN":"PRIVATE_APPROVAL_SECRET"}}}}
+{
+  "mcpServers": {
+    "permit-mcp": {
+      "command": "permit-mcp",
+      "args": [],
+      "env": {
+        "PERMITMCP_UPSTREAM_CONFIG": "ABSOLUTE_CONFIG_PATH",
+        "PERMITMCP_DB": "ABSOLUTE_DB_PATH"
+      }
+    }
+  }
+}
 ```
 
-Prefer injecting the approval secret into the local server process without exposing it to an agent or shared host configuration. An untrusted agent must only have access to `upstream_tools` and `upstream_call`, not `upstream_approve` or the approval secret. MCP stdio itself assumes a trusted host and does not authenticate individual clients. The approval secret separates roles but does not prove a human reviewed the action.
+## Exercise the policy
 
-The client calls `upstream_tools`, then `upstream_call` with `tool="get_current_time"` and `arguments={"timezone":"UTC"}`. For `convert_time`, call `upstream_call` with `{"source_timezone":"UTC","time":"12:00","target_timezone":"Asia/Shanghai"}`. The first response is `review` plus an `action_id`; an authorized reviewer calls `upstream_approve` with that exact ID and the separate secret. Unknown tools, invalid arguments, and `deny` rules never call upstream. The result contains the actual MCP `CallToolResult` serialized as JSON. An upstream `isError` or process failure becomes a generic control error; raw stderr and credentials are not returned.
+1. Call `upstream_tools` to discover the selected tools.
+2. Call `upstream_call` with `{"tool":"get_current_time","arguments":{"timezone":"UTC"}}`. The rule is `allow`, so the time server runs immediately.
+3. Call `upstream_call` with the following input. The `review` rule returns an `action_id` before the time server executes the conversion.
 
-## Approve outside the Agent session (v0.6.0)
+```json
+{"tool":"convert_time","arguments":{"source_timezone":"UTC","time":"12:00","target_timezone":"Asia/Shanghai"}}
+```
 
-Set `PERMITMCP_DB` to an absolute SQLite file path and leave `PERMITMCP_UPSTREAM_APPROVAL_TOKEN` unset. The client then has no approval tool. A `review` call returns an `action_id`, and a person decides in a separate terminal:
+In a separate terminal, inspect the proposed arguments before approving. Substitute the database path and the returned ID. To refuse, replace `approve` with `reject`.
 
 ```bash
 permit-mcp-approvals --db ABSOLUTE_DB_PATH list
@@ -33,18 +48,12 @@ permit-mcp-approvals --db ABSOLUTE_DB_PATH approve ACTION_ID
 permit-mcp-approvals --db ABSOLUTE_DB_PATH log
 ```
 
-The client calls `upstream_resume` with that `action_id`; policy runs again and the action executes at most once. Pending and approved actions expire after one hour. An action interrupted while executing is never retried automatically. The database holds the proposed arguments, so keep the file private; an Agent that can run shell commands as the same OS user could also run this CLI.
+Call `upstream_resume` with `{"action_id":"ACTION_ID"}`. Only an approved request can execute. A second resume after success returns the saved status with a null result. Check the log again to see the execution event. Change a tool rule to `deny` and restart the gateway to block that tool entirely.
 
-For a local interactive run outside an MCP host:
+## Scope and alternatives
 
-```bash
-permit-mcp-upstream --config PRIVATE_CONFIG_PATH --tool get_current_time --arguments '{"timezone":"UTC"}'
-```
-
-The deterministic policy runs before any upstream execution. Permits bind the entire proposal digest, expire by default after one minute, and are consumed once. The executor rechecks policy and discovery. No upstream arguments are sent to an optional decision provider by this integration; configured calls currently use no external provider. `JEV_API_KEY` is optional for the older decision tools and uses your own TypeSafe account and quota.
-
-## Verification and limits
-
-Run `python -m pytest -q tests/test_configured_upstream.py` after installing the pinned independent server. The test launches its real process, initializes MCP, discovers tools, calls both selected tools, and exercises denial, review, approval, replay, argument tampering, and upstream errors. Without the optional server dependency the independent-process cases skip; a skip is not integration evidence.
-
-This integration supports one local stdio server per PermitMCP process. It does not sandbox upstream code or inspect its side effects. Do not connect an untrusted executable, grant it unnecessary OS permissions, or assume the input schema captures every semantic risk. Review rules are owner-selected; choosing `allow` for a dangerous tool is dangerous. Without `PERMITMCP_DB`, approvals are in memory and lost on restart. Permits are always in memory. Neither mode is suitable for shared multi-user deployments. The older `agent_run` workflow remains a separate path. Remote HTTP transport and automatic arbitrary server configuration are unsupported.
+- The gateway validates discovered schemas and rechecks policy before execution. Each in-memory execution permit binds one proposal and expires after one minute by default. SQLite stores requests including arguments. Audit entries contain the argument digest. Pending and approved requests expire one hour after creation.
+- The local host and upstream must be trusted. Schema checks cannot establish whether a tool is safe. The agent must not have direct access to the upstream, reviewer shell or database if these controls are to be effective. Remote HTTP upstreams and shared multi-user deployments are unsupported.
+- For compatibility, setting `PERMITMCP_UPSTREAM_APPROVAL_TOKEN` exposes `upstream_approve` to the host. The holder of that secret can approve and execute a pending action. Without a database, this mode loses requests on restart. Without either setting, configured startup fails.
+- To try a single call interactively, run `permit-mcp-upstream --config PRIVATE_CONFIG_PATH --tool get_current_time --arguments '{"timezone":"UTC"}'`.
+- From the checkout, install `requirements.txt` and the time server above, then run `python -m pytest -q tests/test_configured_upstream.py tests/test_approvals.py`. The independent process tests skip when the time server is missing.

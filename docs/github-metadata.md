@@ -1,14 +1,7 @@
 # GitHub metadata
 
-Recommended repository Topics:
+[Social preview](social-preview.png) · 1280 × 640 PNG
 
-- `ai-agent`
-- `mcp`
-- `model-context-protocol`
-- `llm`
-- `decision-routing`
-- `python`
-- `jev`
-- `execution-control`
+Local MCP gateway for AI agents. Allow, deny or require human approval for tool calls with SQLite-backed review and single-use permits.
 
-These are suggestions for the repository settings; this document does not change GitHub Topics automatically.
+Topics: `mcp`, `mcp-server`, `modelcontextprotocol`, `ai-agents`, `ai-agent-security`, `ai-agent-tools`, `human-in-the-loop`, `access-control`, `sqlite`, `python`.
