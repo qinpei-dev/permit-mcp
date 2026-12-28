@@ -89,6 +89,28 @@ class ControlledAgentRunner:
         )
         return await self._run_loop(state, 1)
 
+    def pending_actions(self) -> list[dict[str, str]]:
+        """Only expose identifiers and tool names to the trusted local reviewer."""
+        return [
+            {"run_id": run_id, "action_id": action_id, "tool": state.proposal.tool}
+            for (run_id, action_id), state in self._pending.items()
+            if state.proposal is not None
+        ]
+
+    def review_status(self, action_id: str, run_id: str) -> str:
+        return "pending" if (run_id, action_id) in self._pending else "not_pending"
+
+    def reject_action(self, action_id: str, run_id: str) -> AgentTrace:
+        """Consume the same pending slot as approve_action without running the tool."""
+        pending = self._pending.pop((run_id, action_id), None)
+        if pending is None:
+            raise ApprovalError("no pending action matches this rejection")
+        reason = "reviewer rejected the pending action"
+        step = pending.steps[-1]
+        step.execution_status = "blocked"
+        step.observation = Observation(status="blocked", error=reason)
+        return self._trace(pending, "blocked", stop_reason=reason)
+
     async def approve_action(self, action_id: str, run_id: str) -> AgentTrace:
         key = (run_id, action_id)
         pending = self._pending.pop(key, None)

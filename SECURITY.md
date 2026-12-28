@@ -28,6 +28,10 @@ Please report suspected vulnerabilities privately. Use GitHub's **Report a vulne
 - `auto` uses TypeSafe when a JEV key is present. Celeris and Gemini Decision each require explicit selection and a provider-specific key. Use `PERMITMCP_PROVIDER=mock` to disable hosted decisions.
 - Decision and routing tools send task text and choice labels to the selected provider. Controlled file actions instead send tool metadata and projected arguments, including paths and write length. Avoid sensitive inputs. External upstream tool calls use local policy only.
 
+## Local review tools
+
+The stdio reviewer shares a single trusted process. Any client with access to its local review tools can list pending action IDs, reject actions or approve them. Keep these tools out of untrusted sessions. The local review list omits arguments, file contents and task text. It cannot list or approve configured upstream requests.
+
 ## Controlled Agent scope
 
 - The controlled execution example is for a trusted local sandbox. File tools resolve paths against the configured sandbox root and deny absolute paths, traversal, and paths resolving outside that root.
