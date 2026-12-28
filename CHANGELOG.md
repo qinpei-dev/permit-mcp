@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.9.0] - 2026-12-29
+
+- Added skill lookup, pending local action discovery, review status and rejection to the MCP interface. Existing tool names and the separate upstream reviewer CLI are unchanged.
+- Added structured MCP results alongside JSON text for jev_decide and agent_run. Direct FastMCP Python callers now receive both content and structured data for those two tools.
+- Added tool annotations, field descriptions, input limits and concrete guidance on side effects, provider use and errors.
+- Restored the missing final liability clause of the standard MIT text, retained the original attribution, declared the license using SPDX metadata and added the Glama maintainer manifest. Use MCP Python SDK 1.12 or newer within 1.x.
+
 ## [0.8.0] - 2026-12-29
 
 - Added opt-in Gemini Decision 2 text Choice support. Set `PERMITMCP_PROVIDER=gemini` with a separate `GEMINI_API_KEY`. Automatic provider selection is unchanged.

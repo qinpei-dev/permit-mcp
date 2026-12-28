@@ -4,7 +4,7 @@
 
 ![PermitMCP — JEV decisions and human approvals](docs/jev-preview.png)
 
-[English](README.md) · [中文](README_CN.md) · [v0.8.0](https://github.com/qinpei-dev/permit-mcp/releases/tag/v0.8.0)
+[English](README.md) · [中文](README_CN.md) · [v0.9.0](https://github.com/qinpei-dev/permit-mcp/releases/tag/v0.9.0)
 
 **JEV picks a skill or judges a proposed action. PermitMCP controls execution.** An MCP agent can ask JEV to choose among registered skills or assess a local file operation. A model cannot override a mandatory review or a denial.
 
@@ -29,7 +29,7 @@ Each model picked one of four replies. No tools ran. These small-sample results 
 Use Python 3.11+ in a fresh virtual environment. The showcase uses simulated JEV responses, real policy checks and disposable files. No API key is required.
 
 ```bash
-git clone --branch v0.8.0 https://github.com/qinpei-dev/permit-mcp.git
+git clone --branch v0.9.0 https://github.com/qinpei-dev/permit-mcp.git
 cd permit-mcp
 python -m pip install -r requirements.txt
 python -m examples.showcase
@@ -61,6 +61,14 @@ Run `python -m examples.real_jev_demo` from the checkout to see the configured m
 - `controlled_agent_run` asks for a model judgment only after local policy passes. Paths and write lengths are visible to the provider. Write contents are withheld. Low-confidence allows require review via `approve_action`.
 - `upstream_call` uses local rules and independent review for third-party tools. It sends no upstream arguments to a model.
 
+## Review a local file action
+
+Use `list_skills` and `get_skill` to inspect the local registry. For a real file example, run `controlled_agent_run` with `{"task":"Summarize README.md"}` twice in the same trusted workspace. The second write pauses before replacing the existing summary.
+
+1. Use `list_pending_actions` to recover the matching `run_id` and `action_id`. Check the pair with `get_action_status`.
+2. After a human decision, pass both IDs to `reject_action` to leave the file untouched or `approve_action` to resume. A rejected action cannot be approved later.
+3. These tools share one trusted local server process. Restarting clears pending local actions. A status of `not_pending` does not prove that an action succeeded. External stdio tools use the independent CLI below.
+
 ## Try a blocked deletion
 
 Use Python 3.11+ in a fresh virtual environment. The [demo](examples/approval_demo.py) starts a real stdio gateway and a simulated workspace. Its tools only record calls in a temporary directory. Nothing is deleted or published.
@@ -82,18 +90,18 @@ REPLAY   no new execution               1 upstream call total
 ## Connect your own server
 
 ```bash
-python -m pip install "git+https://github.com/qinpei-dev/permit-mcp.git@v0.8.0"
+python -m pip install "git+https://github.com/qinpei-dev/permit-mcp.git@v0.9.0"
 ```
 
 1. Select tools from **one trusted local stdio server** in a [configuration file](examples/time-server.json.example). Choose `allow`, `review` or `deny` for each. Unknown tools and invalid arguments are blocked.
 2. Start `permit-mcp` from your MCP host with `PERMITMCP_UPSTREAM_CONFIG` and `PERMITMCP_DB` set to absolute paths. Leave `PERMITMCP_UPSTREAM_APPROVAL_TOKEN` unset to keep upstream approval out of the agent session.
 3. The agent submits a call with `upstream_call`. For a review, inspect the saved arguments in another terminal with `permit-mcp-approvals --db DB_PATH list`. Approve or reject the action ID. The agent can then call `upstream_resume` with that ID.
 
-[Step-by-step setup and CLI commands](docs/external-upstream.md) · [What changed in v0.8.0](CHANGELOG.md)
+[Step-by-step setup and CLI commands](docs/external-upstream.md) · [What changed in v0.9.0](CHANGELOG.md)
 
 [Glama listing](https://glama.ai/mcp/servers/qinpei-dev/permit-mcp) · [MCP Inspector](https://glama.ai/mcp/inspector) · [Report a routing case](https://github.com/qinpei-dev/permit-mcp/issues/new)
 
-Glama may show the original name, `doubao-jev-agent`. Use the tagged setup above for this release. If you find a case where an agent should ask before acting, share a sanitized example and the result you expected.
+If you find a case where an agent should ask before acting, share a sanitized example and the result you expected.
 
 ## Limits
 

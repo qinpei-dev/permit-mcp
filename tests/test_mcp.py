@@ -17,7 +17,8 @@ def test_mcp_server_registers_expected_tools():
     server = create_mcp_server(MockJEVClient())
     tools = asyncio.run(server.list_tools())
     assert {tool.name for tool in tools} == {
-        "jev_decide", "agent_run", "list_skills", "controlled_agent_run", "approve_action"
+        "jev_decide", "agent_run", "list_skills", "controlled_agent_run", "approve_action",
+        "list_pending_actions", "get_action_status", "reject_action", "get_skill"
     }
     assert server.name == "PermitMCP"
 
@@ -35,8 +36,10 @@ def test_mcp_tools_run_in_mock_mode():
         return decision, execution, skills
 
     decision, execution, skills = asyncio.run(run_tools())
-    decision_result = json.loads(decision[0].text)
-    execution_result = json.loads(execution[0].text)
+    decision_result = json.loads(decision[0][0].text)
+    execution_result = json.loads(execution[0][0].text)
+    assert decision_result == decision[1]
+    assert execution_result == execution[1]
     assert decision_result["decision"] == "career_skill"
     assert decision_result["confidence"] == 0.91
     assert execution_result["decision"]["skill"] == "career_skill"

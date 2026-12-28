@@ -4,7 +4,7 @@
 
 ![PermitMCP — JEV decisions and human approvals](docs/jev-preview.png)
 
-[English](README.md) · [中文](README_CN.md) · [v0.8.0](https://github.com/qinpei-dev/permit-mcp/releases/tag/v0.8.0)
+[English](README.md) · [中文](README_CN.md) · [v0.9.0](https://github.com/qinpei-dev/permit-mcp/releases/tag/v0.9.0)
 
 **JEV 从候选项中做判断，PermitMCP 决定工具能否执行。** Agent 可以让 JEV 在多个技能中选一个，也可以请它判断本地文件操作是否应当放行。硬性规则优先，模型无法推翻拒绝或审批要求。
 
@@ -29,7 +29,7 @@
 用 Python 3.11+ 和新的虚拟环境运行。演示使用模拟的 JEV 回答、真实的策略检查和临时文件，无需密钥。
 
 ```bash
-git clone --branch v0.8.0 https://github.com/qinpei-dev/permit-mcp.git
+git clone --branch v0.9.0 https://github.com/qinpei-dev/permit-mcp.git
 cd permit-mcp
 python -m pip install -r requirements.txt
 python -m examples.showcase
@@ -61,6 +61,14 @@ python -m examples.showcase
 - `controlled_agent_run` 在本地规则通过后才请求模型判断。模型能看到路径和写入长度，不能看到写入正文。低置信度放行会转交 `approve_action` 审批。
 - `upstream_call` 接入第三方工具时只使用本地规则和独立审批，不向模型发送上游参数。
 
+## 审批一次本地文件操作
+
+先用 `list_skills` 和 `get_skill` 查看本地技能。在同一个可信工作目录中，用 `{"task":"Summarize README.md"}` 调用两次 `controlled_agent_run`。第二次写入会在覆盖摘要前暂停。
+
+1. 用 `list_pending_actions` 找回配对的 `run_id` 和 `action_id`，再用 `get_action_status` 确认是否仍在等待审批。
+2. 由人决定后，把两个 ID 传给 `reject_action` 保留原文件，或传给 `approve_action` 继续执行。已拒绝的请求无法再次批准。
+3. 这些工具供同一个可信的本地服务进程使用，重启会清空本地待审操作。`not_pending` 不能证明执行成功。外部 stdio 工具仍使用下文的独立审批命令。
+
 ## 试着让 Agent 删除备份
 
 建议使用 Python 3.11 及以上版本和新的虚拟环境。[演示程序](examples/approval_demo.py) 会启动真实的 stdio 网关和模拟工作区。工具只在临时目录记录调用，不会删除备份或对外发布内容。
@@ -82,18 +90,18 @@ REPLAY   no new execution               1 upstream call total
 ## 接入自己的 MCP 服务
 
 ```bash
-python -m pip install "git+https://github.com/qinpei-dev/permit-mcp.git@v0.8.0"
+python -m pip install "git+https://github.com/qinpei-dev/permit-mcp.git@v0.9.0"
 ```
 
 1. 从一个可信的本地 stdio 服务中选择工具，在[配置文件](examples/time-server.json.example)里分别设置放行（`allow`）、送审（`review`）或拒绝（`deny`）。未配置的工具和不符合参数格式的调用会被拦截。
 2. 在 MCP 客户端中启动 `permit-mcp`，用绝对路径设置 `PERMITMCP_UPSTREAM_CONFIG` 和 `PERMITMCP_DB`。不要设置 `PERMITMCP_UPSTREAM_APPROVAL_TOKEN`，这样 Agent 会话中就没有上游审批工具。
 3. Agent 使用 `upstream_call` 提交请求。需要审批时，在另一个终端运行 `permit-mcp-approvals --db DB_PATH list`，核对参数后按操作 ID 批准或拒绝。Agent 再使用同一 ID 调用 `upstream_resume`。
 
-[完整接入步骤和审批命令](docs/external-upstream-cn.md) · [v0.8.0 更新记录](CHANGELOG.md)
+[完整接入步骤和审批命令](docs/external-upstream-cn.md) · [v0.9.0 更新记录](CHANGELOG.md)
 
 [Glama 收录页](https://glama.ai/mcp/servers/qinpei-dev/permit-mcp) · [MCP Inspector](https://glama.ai/mcp/inspector) · [反馈工具选择案例](https://github.com/qinpei-dev/permit-mcp/issues/new)
 
-Glama 可能仍显示项目旧名 `doubao-jev-agent`，安装请以上面的版本说明为准。如果你遇到 Agent 本应追问却选择直接执行的情况，欢迎提供脱敏案例和预期结果。
+如果你遇到 Agent 本应追问却选择直接执行的情况，欢迎提供脱敏案例和预期结果。
 
 ## 使用边界
 
