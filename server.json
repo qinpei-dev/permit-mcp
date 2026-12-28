@@ -2,8 +2,8 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.qinpei-dev/permit-mcp",
   "title": "PermitMCP",
-  "description": "Local MCP gateway with tool policies, human approval and single-use permits",
-  "version": "0.6.0",
+  "description": "JEV decisions, skill routing and human approval for MCP agents",
+  "version": "0.7.0",
   "repository": {
     "url": "https://github.com/qinpei-dev/permit-mcp",
     "source": "github"
@@ -12,9 +12,13 @@
     {
       "registryType": "pypi",
       "identifier": "permit-mcp",
-      "version": "0.6.0",
+      "version": "0.7.0",
       "transport": {"type": "stdio"},
       "environmentVariables": [
+        {"name": "PERMITMCP_PROVIDER", "description": "auto, jev, celeris or mock", "isRequired": false, "format": "string"},
+        {"name": "JEV_MODEL", "description": "TypeSafe Jev model ID, default jev-latest", "isRequired": false, "format": "string"},
+        {"name": "JEV_API_KEY", "description": "Private TypeSafe key", "isRequired": false, "format": "string", "isSecret": true},
+        {"name": "CELERIS_API_KEY", "description": "Private key for the optional Celeris provider", "isRequired": false, "format": "string", "isSecret": true},
         {"name": "PERMITMCP_UPSTREAM_CONFIG", "description": "Absolute path to trusted local upstream configuration", "isRequired": false, "format": "string"},
         {"name": "PERMITMCP_DB", "description": "Absolute path to the SQLite approval database shared with permit-mcp-approvals", "isRequired": false, "format": "string"},
         {"name": "PERMITMCP_UPSTREAM_APPROVAL_TOKEN", "description": "Optional secret for in-session upstream approval. Omit for CLI-only review.", "isRequired": false, "format": "string", "isSecret": true}

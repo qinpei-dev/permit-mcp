@@ -1,6 +1,6 @@
 # Controlled Agent Showcase capture
 
-`controlled-agent-showcase.txt` is the verified stdout from `python -m examples.showcase` on v0.3.0. The script runs the real controlled chain with the repository's offline JEV mock and disposable sandbox files. The text capture contains no file contents, API key, run IDs, or local paths.
+`controlled-agent-showcase.txt` is the verified stdout from `python -m examples.showcase` on v0.7.0. The script runs the real controlled chain with the repository's offline JEV mock and disposable sandbox files. The text capture contains no file contents, API key, run IDs, or local paths.
 
 To record a GIF manually:
 

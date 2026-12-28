@@ -54,7 +54,7 @@ if __name__ == "__main__":
     parser.add_argument(
         "--real-jev",
         action="store_true",
-        help="use the configured JEV_API_KEY; without this flag the demo stays offline",
+        help="use the configured decision provider; without this flag the demo stays offline",
     )
     parser.add_argument(
         "--approve-existing",

@@ -81,11 +81,15 @@ class DecisionController:
         task = "Decide whether this proposed local tool action may execute. " + json.dumps(
             context, ensure_ascii=False, sort_keys=True
         )
+        provider = getattr(self.engine, "provider", "jev")
+        if provider not in {"jev", "celeris"}:
+            raise ValueError("unknown model provider")
+        label = "JEV" if provider == "jev" else "Celeris"
         result = await self.engine.decide(task, self.outcomes)
         if proposal.digest() != proposal_digest:
-            raise ValueError("action proposal changed while its JEV decision was pending")
+            raise ValueError(f"action proposal changed while its {label} decision was pending")
         if result.decision not in self.outcomes:
-            raise ValueError("JEV returned an invalid control outcome")
+            raise ValueError(f"{label} returned an invalid control outcome")
         if result.confidence < self.minimum_confidence and result.decision == "allow":
             decision = ControlDecision(
                 action_id=proposal.action_id,
@@ -93,7 +97,7 @@ class DecisionController:
                 outcome=DecisionOutcome.REVIEW,
                 confidence=result.confidence,
                 reason=(
-                    f"JEV confidence {result.confidence:.2f} is below the "
+                    f"{label} confidence {result.confidence:.2f} is below the "
                     f"{self.minimum_confidence:.2f} execution threshold"
                 ),
                 source="confidence",
@@ -105,7 +109,7 @@ class DecisionController:
                 outcome=DecisionOutcome(result.decision),
                 confidence=result.confidence,
                 reason=result.reason,
-                source="jev",
+                source=provider,
             )
         if decision.action_id != proposal.action_id:
             raise ValueError("control decision action_id does not match the proposal")

@@ -2,20 +2,53 @@
 
 <!-- mcp-name: io.github.qinpei-dev/permit-mcp -->
 
-![PermitMCP — Human approval for MCP tool calls](docs/social-preview.png)
+![PermitMCP — JEV decisions and human approvals](docs/jev-preview.png)
 
-[English](README.md) · [中文](README_CN.md) · [v0.6.0](https://github.com/qinpei-dev/permit-mcp/releases/tag/v0.6.0)
+[English](README.md) · [中文](README_CN.md) · [v0.7.0](https://github.com/qinpei-dev/permit-mcp/releases/tag/v0.7.0)
 
-PermitMCP 是一个本地 MCP 工具调用网关。你可以指定哪些工具允许 Agent 直接调用，哪些必须由人审批，哪些一律禁止。网关在本机检查规则，无需模型或 API 密钥。
+**JEV 从候选项中做判断，PermitMCP 决定工具能否执行。** Agent 可以让 JEV 在多个技能中选一个，也可以请它判断本地文件操作是否应当放行。硬性规则优先，模型无法推翻拒绝或审批要求。
+
+## 同一个读取请求，为什么一次执行、一次停下？
+
+用 Python 3.11+ 和新的虚拟环境运行。演示使用模拟的 JEV 回答、真实的策略检查和临时文件，无需密钥。
+
+```bash
+git clone --branch v0.7.0 https://github.com/qinpei-dev/permit-mcp.git
+cd permit-mcp
+python -m pip install -r requirements.txt
+python -m examples.showcase
+```
+
+| Agent 提议 | 本地规则 | JEV 模拟判断 | 实际结果 |
+| --- | --- | --- | --- |
+| 读取 README | 通过 | 放行，0.90 | 签发一次性许可并读取 |
+| 再次提议读取同一文件 | 通过 | 放行，0.35 | 低于 0.50，等待审批 |
+| 覆盖已有文件 | 送审 | 不调用 | 批准后才写入 |
+| 读取目录外的文件 | 拒绝 | 不调用 | 拦截，未执行 |
+
+[查看实际终端输出](docs/assets/showcase/controlled-agent-showcase.txt) · [控制流程](docs/controlled-agent.md)
+
+## 选择决策模型
+
+在服务进程中配置，凭据只保存在本机。默认沿用原来的行为，有 JEV 密钥就使用 TypeSafe，否则离线运行。不会在服务商之间自动切换。
+
+| `PERMITMCP_PROVIDER` | 模型与配置 |
+| --- | --- |
+| `jev` | 设置 `JEV_API_KEY`。默认 `jev-latest`，也可用 `JEV_MODEL=jev-1.16.0` [固定版本](https://typesafe.ai/blog/jev-1-16) |
+| `celeris` | 设置独立的 `CELERIS_API_KEY`，使用 [Celeris 1.1 Decision](https://docs.celeris.ai/decisions) |
+| `mock` | 强制离线。技能路由使用本地规则，受控文件操作只走本地策略 |
+
+在源码目录运行 `python -m examples.real_jev_demo` 查看选用的模型和一次路由结果。显式选择在线服务但缺少对应密钥时会报错。两个适配器均用模拟 HTTP 响应测试，本次未调用在线推理。
+
+- `jev_decide` 在给定选项中选择并返回置信度。`agent_run` 选择并执行本地技能。在线模式会向所选服务发送任务文本和选项。
+- `controlled_agent_run` 在本地规则通过后才请求模型判断。模型能看到路径和写入长度，不能看到写入正文。低置信度放行会转交 `approve_action` 审批。
+- `upstream_call` 接入第三方工具时只使用本地规则和独立审批，不向模型发送上游参数。
 
 ## 试着让 Agent 删除备份
 
 建议使用 Python 3.11 及以上版本和新的虚拟环境。[演示程序](examples/approval_demo.py) 会启动真实的 stdio 网关和模拟工作区。工具只在临时目录记录调用，不会删除备份或对外发布内容。
 
 ```bash
-git clone --branch v0.6.0 https://github.com/qinpei-dev/permit-mcp.git
-cd permit-mcp
-python -m pip install -r requirements.txt
 python -m examples.approval_demo
 ```
 
@@ -32,14 +65,14 @@ REPLAY   no new execution               1 upstream call total
 ## 接入自己的 MCP 服务
 
 ```bash
-python -m pip install "git+https://github.com/qinpei-dev/permit-mcp.git@v0.6.0"
+python -m pip install "git+https://github.com/qinpei-dev/permit-mcp.git@v0.7.0"
 ```
 
 1. 从一个可信的本地 stdio 服务中选择工具，在[配置文件](examples/time-server.json.example)里分别设置放行（`allow`）、送审（`review`）或拒绝（`deny`）。未配置的工具和不符合参数格式的调用会被拦截。
 2. 在 MCP 客户端中启动 `permit-mcp`，用绝对路径设置 `PERMITMCP_UPSTREAM_CONFIG` 和 `PERMITMCP_DB`。不要设置 `PERMITMCP_UPSTREAM_APPROVAL_TOKEN`，这样 Agent 会话中就没有上游审批工具。
 3. Agent 使用 `upstream_call` 提交请求。需要审批时，在另一个终端运行 `permit-mcp-approvals --db DB_PATH list`，核对参数后按操作 ID 批准或拒绝。Agent 再使用同一 ID 调用 `upstream_resume`。
 
-[完整接入步骤和审批命令](docs/external-upstream-cn.md) · [v0.6.0 更新记录](CHANGELOG.md)
+[完整接入步骤和审批命令](docs/external-upstream-cn.md) · [v0.7.0 更新记录](CHANGELOG.md)
 
 ## 使用边界
 

@@ -3,10 +3,17 @@ CONTROLLED AGENT EXECUTION
 SAFE ACTION
 Agent       read README.md
 Policy      PASS
-JEV (mock)  ALLOW 0.50
+JEV (mock)  ALLOW 0.90
 Permit      ISSUED
 Executor    SUCCESS
 Result      EXECUTED
+
+SAME READ, LOWER CONFIDENCE
+Agent       read README.md
+JEV (mock)  ALLOW 0.35
+Threshold   0.50
+Permit      NONE
+Result      WAITING FOR APPROVAL
 
 SENSITIVE ACTION
 Agent       overwrite output/existing.txt
