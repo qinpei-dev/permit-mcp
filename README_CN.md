@@ -91,6 +91,10 @@ python -m pip install "git+https://github.com/qinpei-dev/permit-mcp.git@v0.8.0"
 
 [完整接入步骤和审批命令](docs/external-upstream-cn.md) · [v0.8.0 更新记录](CHANGELOG.md)
 
+[Glama 收录页](https://glama.ai/mcp/servers/qinpei-dev/permit-mcp) · [MCP Inspector](https://glama.ai/mcp/inspector) · [反馈工具选择案例](https://github.com/qinpei-dev/permit-mcp/issues/new)
+
+Glama 可能仍显示项目旧名 `doubao-jev-agent`，安装请以上面的版本说明为准。如果你遇到 Agent 本应追问却选择直接执行的情况，欢迎提供脱敏案例和预期结果。
+
 ## 使用边界
 
 SQLite 保存审批记录，重启后仍可继续。待审批和已批准的请求从创建起一小时后过期。恢复执行前重新检查策略，同一请求最多执行一次。执行中断后不会自动重试。
