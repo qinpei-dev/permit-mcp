@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.0] - 2026-12-29
+
+- Choose a TypeSafe Jev version with `JEV_MODEL`. Existing installations keep `jev-latest` and automatic offline mode when no JEV key is configured.
+- Added an opt-in Celeris 1.1 Decision adapter with separate credentials and provider attribution. Explicit hosted modes require their own key. There is no cross-provider fallback.
+- Extended the offline showcase to compare two confidence levels for the same proposed read. Low-confidence allows require approval.
+- Kept configured upstream calls on local policy, SQLite review and single-use permits. Hosted adapters were tested with simulated HTTP responses only.
+
 ## [0.6.0] - 2026-12-29
 
 - Added a local stdio demo covering a denied backup deletion, draft approval and replay prevention.

@@ -36,7 +36,7 @@ def register_tools(
 
     @server.tool()
     async def jev_decide(task: str, options: list[str]) -> dict:
-        """Make a constrained decision with the JEV Decision Engine."""
+        """Make a constrained decision with JEV or the configured alternative."""
         request = JEVDecideInput(task=task, options=options)
         decision = await engine.decide(request.task, request.options)
         if decision.decision not in request.options:
@@ -47,7 +47,7 @@ def register_tools(
 
     @server.tool()
     async def agent_run(task: str) -> dict:
-        """Run JEV skill selection followed by local Skill Executor execution."""
+        """Run configured skill selection followed by local Skill Executor execution."""
         request = AgentRunInput(task=task)
         decision = await engine.decide(
             request.task, [skill.name for skill in registry.list()]
@@ -67,7 +67,7 @@ def register_tools(
 
     @server.tool()
     async def controlled_agent_run(task: str, max_steps: int = 5) -> dict:
-        """Run proposed local actions through policy, JEV, permits, and sandbox tools."""
+        """Run proposed local actions through policy, optional model judgment, permits, and sandbox tools."""
         trace = await controlled_agent.run(task, max_steps=max_steps)
         return trace.public_dict()
 

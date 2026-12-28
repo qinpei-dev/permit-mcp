@@ -14,7 +14,7 @@ async def main() -> None:
         task, [skill.name for skill in registry.list()]
     )
     print(f"用户输入：{task}")
-    print(f"JEV: {decision.decision} ({decision.confidence:.2%})")
+    print(f"Choice: {decision.decision} ({decision.confidence:.2%})")
     execution = SkillExecutor(registry).execute(decision, task)
     print(f"Executor: {execution['skill']}.execute()")
     print(f"结果: {execution['result']}")

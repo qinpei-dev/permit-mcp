@@ -1,7 +1,7 @@
 # GitHub metadata
 
-[Social preview](social-preview.png) · 1280 × 640 PNG
+[Social preview](jev-preview.png) · 1280 × 640 PNG
 
-Local MCP gateway for AI agents. Allow, deny or require human approval for tool calls with SQLite-backed review and single-use permits.
+JEV decisions for MCP agents. Route skills, escalate uncertain actions to humans and execute with single-use permits. Optional Celeris support.
 
-Topics: `mcp`, `mcp-server`, `modelcontextprotocol`, `ai-agents`, `ai-agent-security`, `ai-agent-tools`, `human-in-the-loop`, `access-control`, `sqlite`, `python`.
+Topics: `jev`, `decision-routing`, `celeris`, `mcp`, `mcp-server`, `modelcontextprotocol`, `ai-agents`, `ai-agent-security`, `ai-agent-tools`, `human-in-the-loop`, `access-control`, `sqlite`, `python`.

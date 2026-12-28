@@ -16,7 +16,7 @@ MCP Client / HTTP caller
   -> Agent Planner
 ```
 
-JEV does not execute tools and does not replace the Agent. The `allow`, `review`, and `deny` outcomes are this application's interpretation of a TypeSafe Choice result, not a separate TypeSafe Gate primitive. The deterministic policy runs first and may deny or require review without calling a provider. With no provider, policy `PASS` permits execution. The legacy skill-routing mock is disabled for control in the shared adapter composition.
+JEV provides a judgment. The same checks apply when Celeris is explicitly selected. Neither model executes tools. The `allow`, `review`, and `deny` outcomes are this application's interpretation of a TypeSafe Choice result, not a separate TypeSafe Gate primitive. The deterministic policy runs first and may deny or require review without calling a provider. With no provider, policy `PASS` permits execution. The legacy skill-routing mock is disabled for control in the shared adapter composition.
 
 Before contacting an external provider, the policy or controller must supply an explicit safe argument projection. With no projection, the decision fails closed. The sandbox policy omits `write_file` content and sends its length instead. Caller-supplied descriptions are not sent to the provider. The permit digest still covers the unredacted complete proposal. The separate fixed upstream MCP proof is documented in [Upstream MCP proof](upstream-mcp.md).
 
@@ -61,7 +61,7 @@ Run the no-key example from the repository root:
 python -m examples.controlled_agent_demo
 ```
 
-It reads the actual README, creates a deterministic short summary, creates `output/summary.md`, and prints a machine-readable trace. The generated `output/` directory is ignored by Git. It runs control without a provider and stays offline by default. Add `--real-jev` to use TypeSafe JEV with the configured `JEV_API_KEY`. On later runs, an existing destination waits for review; pass `--approve-existing` only to explicitly approve that overwrite.
+It reads the actual README, creates a deterministic short summary, creates `output/summary.md`, and prints a machine-readable trace. The generated `output/` directory is ignored by Git. It runs control without a provider and stays offline by default. Add `--real-jev` to use the [configured provider](../README.md#choose-a-decision-model). Set `PERMITMCP_PROVIDER=jev` to require TypeSafe JEV explicitly. On later runs, an existing destination waits for review; pass `--approve-existing` only to explicitly approve that overwrite.
 
 The HTTP endpoints are:
 

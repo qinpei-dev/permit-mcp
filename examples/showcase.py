@@ -1,4 +1,4 @@
-"""Screenshot-friendly, offline demonstration of the v0.3 controlled execution chain."""
+"""Screenshot-friendly, offline demonstration of the controlled execution chain."""
 
 import asyncio
 from dataclasses import dataclass
@@ -28,12 +28,13 @@ class OneActionPlanner:
 
 
 class CountingControlProvider(JEVClient):
-    def __init__(self):
+    def __init__(self, confidence: float):
+        self.confidence = confidence
         self.calls = 0
 
     async def decide(self, request: DecisionRequest) -> DecisionResult:
         self.calls += 1
-        return DecisionResult(decision="allow", confidence=0.9, reason="offline control demo")
+        return DecisionResult(decision="allow", confidence=self.confidence, reason="offline control demo")
 
 
 @dataclass
@@ -44,8 +45,8 @@ class Scenario:
     trace: AgentTrace
 
 
-async def _run(root: Path, proposal: ActionProposal) -> Scenario:
-    client = CountingControlProvider()
+async def _run(root: Path, proposal: ActionProposal, confidence: float = 0.9) -> Scenario:
+    client = CountingControlProvider(confidence)
     runner = ControlledAgentRunner(
         DecisionEngine(client), root, OneActionPlanner(proposal)
     )
@@ -72,7 +73,11 @@ def _row(label: str, value: str) -> str:
 
 
 def _render(allowed: Scenario, reviewed: Scenario, approved: AgentTrace,
-            denied: Scenario) -> str:
+            denied: Scenario, uncertain: Scenario) -> str:
+    uncertain_step = _step(uncertain.trace)
+    assert uncertain_step.decision.source == "confidence"
+    assert uncertain_step.permit is None and uncertain.executor_calls == []
+    assert uncertain.client.calls == 1 and uncertain.trace.status == "approval_required"
     allow = _step(allowed.trace)
     review = _step(reviewed.trace)
     after = _step(approved)
@@ -95,6 +100,13 @@ def _render(allowed: Scenario, reviewed: Scenario, approved: AgentTrace,
         _row("Permit", "ISSUED"),
         _row("Executor", "SUCCESS"),
         _row("Result", "EXECUTED"),
+        "",
+        "SAME READ, LOWER CONFIDENCE",
+        _row("Agent", "read README.md"),
+        _row("JEV (mock)", f"ALLOW {uncertain_step.decision.confidence:.2f}"),
+        _row("Threshold", f"{uncertain.runner.controller.minimum_confidence:.2f}"),
+        _row("Permit", "NONE"),
+        _row("Result", "WAITING FOR APPROVAL"),
         "",
         "SENSITIVE ACTION",
         _row("Agent", "overwrite output/existing.txt"),
@@ -120,7 +132,7 @@ def _render(allowed: Scenario, reviewed: Scenario, approved: AgentTrace,
 
 
 async def run_showcase() -> str:
-    """Run all three actions against disposable real files and return verified output."""
+    """Run four scenarios against disposable real files and return verified output."""
     with TemporaryDirectory(prefix="controlled-agent-showcase-") as sandbox:
         root = Path(sandbox)
         (root / "README.md").write_text(
@@ -155,7 +167,11 @@ async def run_showcase() -> str:
             tool="read_file", arguments={"path": "../secret.txt"},
             description="Try to read outside the sandbox",
         ))
-        return _render(allowed, reviewed, approved, denied)
+        uncertain = await _run(root, ActionProposal(
+            tool="read_file", arguments={"path": "README.md"},
+            description="Read the sandbox README.md",
+        ), confidence=0.35)
+        return _render(allowed, reviewed, approved, denied, uncertain)
 
 
 if __name__ == "__main__":

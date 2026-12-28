@@ -8,7 +8,8 @@ from examples.showcase import run_showcase
 def test_showcase_runs_all_three_paths_without_leaking_file_contents():
     output = asyncio.run(run_showcase())
     assert "JEV (mock)  ALLOW " in output
-    assert "Result      WAITING FOR APPROVAL" in output
+    assert "JEV (mock)  ALLOW 0.35" in output
+    assert output.count("Result      WAITING FOR APPROVAL") == 2
     assert "Result      EXECUTED AFTER APPROVAL" in output
     assert "Policy      DENY" in output
     assert output.count("Executor    NOT CALLED") == 2

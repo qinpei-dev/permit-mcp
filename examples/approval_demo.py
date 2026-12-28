@@ -57,6 +57,7 @@ async def demo(root: Path, simulate: bool) -> None:
             "PERMITMCP_DB": str(db),
             "PERMITMCP_UPSTREAM_APPROVAL_TOKEN": "",
             "PYTHON_DOTENV_DISABLED": "1",
+            "PERMITMCP_PROVIDER": "mock",
             "JEV_API_KEY": "",
         },
     )
