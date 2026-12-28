@@ -13,7 +13,7 @@
 用 Python 3.11+ 和新的虚拟环境运行。演示使用模拟的 JEV 回答、真实的策略检查和临时文件，无需密钥。
 
 ```bash
-git clone --branch v0.7.0 https://github.com/qinpei-dev/permit-mcp.git
+git clone https://github.com/qinpei-dev/permit-mcp.git
 cd permit-mcp
 python -m pip install -r requirements.txt
 python -m examples.showcase
@@ -36,9 +36,10 @@ python -m examples.showcase
 | --- | --- |
 | `jev` | 设置 `JEV_API_KEY`。默认 `jev-latest`，也可用 `JEV_MODEL=jev-1.16.0` [固定版本](https://typesafe.ai/blog/jev-1-16) |
 | `celeris` | 设置独立的 `CELERIS_API_KEY`，使用 [Celeris 1.1 Decision](https://docs.celeris.ai/decisions) |
+| `gemini` | 设置独立的 `GEMINI_API_KEY`，使用 [Gemini Decision 2](https://ai.google.dev/gemini-api/docs/decisions#choice) 文本选择接口 |
 | `mock` | 强制离线。技能路由使用本地规则，受控文件操作只走本地策略 |
 
-在源码目录运行 `python -m examples.real_jev_demo` 查看选用的模型和一次路由结果。显式选择在线服务但缺少对应密钥时会报错。两个适配器均用模拟 HTTP 响应测试，本次未调用在线推理。
+在源码目录运行 `python -m examples.real_jev_demo` 查看选用的模型和一次路由结果。显式选择在线服务但缺少对应密钥时会报错。[三款模型的 When2Call 对比](benchmark/when2call.md)分别说明第三方实测和本机复测方法。Gemini 适配器需要当前源码，v0.7.0 安装包不含此功能。
 
 - `jev_decide` 在给定选项中选择并返回置信度。`agent_run` 选择并执行本地技能。在线模式会向所选服务发送任务文本和选项。
 - `controlled_agent_run` 在本地规则通过后才请求模型判断。模型能看到路径和写入长度，不能看到写入正文。低置信度放行会转交 `approve_action` 审批。
@@ -65,7 +66,7 @@ REPLAY   no new execution               1 upstream call total
 ## 接入自己的 MCP 服务
 
 ```bash
-python -m pip install "git+https://github.com/qinpei-dev/permit-mcp.git@v0.7.0"
+python -m pip install .
 ```
 
 1. 从一个可信的本地 stdio 服务中选择工具，在[配置文件](examples/time-server.json.example)里分别设置放行（`allow`）、送审（`review`）或拒绝（`deny`）。未配置的工具和不符合参数格式的调用会被拦截。

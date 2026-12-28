@@ -16,7 +16,7 @@ MCP Client / HTTP caller
   -> Agent Planner
 ```
 
-JEV provides a judgment. The same checks apply when Celeris is explicitly selected. Neither model executes tools. The `allow`, `review`, and `deny` outcomes are this application's interpretation of a TypeSafe Choice result, not a separate TypeSafe Gate primitive. The deterministic policy runs first and may deny or require review without calling a provider. With no provider, policy `PASS` permits execution. The legacy skill-routing mock is disabled for control in the shared adapter composition.
+JEV provides a judgment. The same checks apply when Celeris or Gemini Decision is explicitly selected. Neither model executes tools. The `allow`, `review`, and `deny` outcomes are this application's interpretation of a TypeSafe Choice result, not a separate TypeSafe Gate primitive. The deterministic policy runs first and may deny or require review without calling a provider. With no provider, policy `PASS` permits execution. The legacy skill-routing mock is disabled for control in the shared adapter composition.
 
 Before contacting an external provider, the policy or controller must supply an explicit safe argument projection. With no projection, the decision fails closed. The sandbox policy omits `write_file` content and sends its length instead. Caller-supplied descriptions are not sent to the provider. The permit digest still covers the unredacted complete proposal. The separate fixed upstream MCP proof is documented in [Upstream MCP proof](upstream-mcp.md).
 

@@ -82,9 +82,9 @@ class DecisionController:
             context, ensure_ascii=False, sort_keys=True
         )
         provider = getattr(self.engine, "provider", "jev")
-        if provider not in {"jev", "celeris"}:
+        label = {"jev": "JEV", "celeris": "Celeris", "gemini": "Gemini Decision"}.get(provider)
+        if label is None:
             raise ValueError("unknown model provider")
-        label = "JEV" if provider == "jev" else "Celeris"
         result = await self.engine.decide(task, self.outcomes)
         if proposal.digest() != proposal_digest:
             raise ValueError(f"action proposal changed while its {label} decision was pending")

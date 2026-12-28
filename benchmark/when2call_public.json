@@ -1,0 +1,49 @@
+{
+  "source": "https://artificialanalysis.ai/evaluations/when2call",
+  "retrieved": "2026-12-29",
+  "scope": "Artificial Analysis When2Call only. Third-party measurements, not PermitMCP inference runs.",
+  "results": [
+    {
+      "model": "Gemini Decision 2",
+      "source": "https://artificialanalysis.ai/decision-models/gemini-decision-2",
+      "questions": 3423,
+      "correct": 3274,
+      "accuracy_pct": 95.6471,
+      "median_ms": 109,
+      "usd_per_million_tasks": 107.9431,
+      "brier": 0.034871,
+      "highest_probability_bin": {
+        "count": 3060,
+        "errors": 53
+      }
+    },
+    {
+      "model": "Celeris-1.1 Decision",
+      "source": "https://artificialanalysis.ai/decision-models/celeris-1-1-decision",
+      "questions": 3423,
+      "correct": 2981,
+      "accuracy_pct": 87.0874,
+      "median_ms": 47,
+      "usd_per_million_tasks": 4.42,
+      "brier": 0.096062,
+      "highest_probability_bin": {
+        "count": 2642,
+        "errors": 161
+      }
+    },
+    {
+      "model": "Jev 1.16",
+      "source": "https://artificialanalysis.ai/decision-models/jev-1-16",
+      "questions": 3423,
+      "correct": 2839,
+      "accuracy_pct": 82.9389,
+      "median_ms": 68,
+      "usd_per_million_tasks": 55.2592,
+      "brier": 0.115742,
+      "highest_probability_bin": {
+        "count": 2285,
+        "errors": 137
+      }
+    }
+  ]
+}

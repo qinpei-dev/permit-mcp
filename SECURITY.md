@@ -25,7 +25,7 @@ Please report suspected vulnerabilities privately. Use GitHub's **Report a vulne
 
 ## Hosted model data
 
-- `auto` uses TypeSafe when a JEV key is present. Celeris requires explicit selection and its own key. Use `PERMITMCP_PROVIDER=mock` to disable hosted decisions.
+- `auto` uses TypeSafe when a JEV key is present. Celeris and Gemini Decision each require explicit selection and a provider-specific key. Use `PERMITMCP_PROVIDER=mock` to disable hosted decisions.
 - Decision and routing tools send task text and choice labels to the selected provider. Controlled file actions instead send tool metadata and projected arguments, including paths and write length. Avoid sensitive inputs. External upstream tool calls use local policy only.
 
 ## Controlled Agent scope

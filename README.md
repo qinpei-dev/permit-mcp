@@ -13,7 +13,7 @@
 Use Python 3.11+ in a fresh virtual environment. The showcase uses simulated JEV responses, real policy checks and disposable files. No API key is required.
 
 ```bash
-git clone --branch v0.7.0 https://github.com/qinpei-dev/permit-mcp.git
+git clone https://github.com/qinpei-dev/permit-mcp.git
 cd permit-mcp
 python -m pip install -r requirements.txt
 python -m examples.showcase
@@ -36,9 +36,10 @@ Set these variables in the server process. Keep credentials private. The default
 | --- | --- |
 | `jev` | Supply `JEV_API_KEY`. Use the default `jev-latest` or [pin a version](https://typesafe.ai/blog/jev-1-16) with `JEV_MODEL=jev-1.16.0` |
 | `celeris` | Supply a separate `CELERIS_API_KEY` for [Celeris 1.1 Decision](https://docs.celeris.ai/decisions) |
+| `gemini` | Supply `GEMINI_API_KEY` for [Gemini Decision 2](https://ai.google.dev/gemini-api/docs/decisions#choice) text Choice |
 | `mock` | Force offline routing and policy-only local file control |
 
-Run `python -m examples.real_jev_demo` from the checkout to see the configured model and one routing result. Explicit hosted modes require the matching key. Both adapters were tested with simulated HTTP responses only for this release.
+Run `python -m examples.real_jev_demo` from the checkout to see the configured model and one routing result. Explicit hosted modes require the matching key. The [When2Call comparison](benchmark/when2call.md) separates third-party results from local API runs. The Gemini adapter requires this checkout and is absent from v0.7.0.
 
 - `jev_decide` returns a choice and confidence. `agent_run` selects and runs a local skill. Hosted routing sends task text and options to the selected provider.
 - `controlled_agent_run` asks for a model judgment only after local policy passes. Paths and write lengths are visible to the provider. Write contents are withheld. Low-confidence allows require review via `approve_action`.
@@ -65,7 +66,7 @@ REPLAY   no new execution               1 upstream call total
 ## Connect your own server
 
 ```bash
-python -m pip install "git+https://github.com/qinpei-dev/permit-mcp.git@v0.7.0"
+python -m pip install .
 ```
 
 1. Select tools from **one trusted local stdio server** in a [configuration file](examples/time-server.json.example). Choose `allow`, `review` or `deny` for each. Unknown tools and invalid arguments are blocked.
