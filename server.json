@@ -3,7 +3,7 @@
   "name": "io.github.qinpei-dev/permit-mcp",
   "title": "PermitMCP",
   "description": "JEV decisions, skill routing and human approval for MCP agents",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "repository": {
     "url": "https://github.com/qinpei-dev/permit-mcp",
     "source": "github"
@@ -12,7 +12,7 @@
     {
       "registryType": "pypi",
       "identifier": "permit-mcp",
-      "version": "0.7.0",
+      "version": "0.8.0",
       "transport": {"type": "stdio"},
       "environmentVariables": [
         {"name": "PERMITMCP_PROVIDER", "description": "auto, jev, celeris, gemini or mock", "isRequired": false, "format": "string"},

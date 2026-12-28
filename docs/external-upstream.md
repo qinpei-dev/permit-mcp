@@ -1,11 +1,11 @@
-# Connect a local stdio server · v0.7.0
+# Connect a local stdio server · v0.8.0
 
 ## Install
 
 In a Python 3.11+ virtual environment, install the gateway and a separate time server.
 
 ```bash
-python -m pip install "git+https://github.com/qinpei-dev/permit-mcp.git@v0.7.0"
+python -m pip install "git+https://github.com/qinpei-dev/permit-mcp.git@v0.8.0"
 python -m pip install mcp-server-time==2026.8.18
 ```
 

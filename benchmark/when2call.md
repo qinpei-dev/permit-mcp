@@ -1,5 +1,25 @@
 # When should an MCP agent call a tool?
 
+## PermitMCP live results · 2026-12-29 (UTC+8)
+
+All three providers returned 60 valid choices. [Per-question CSV](when2call_60.csv) contains the public case IDs, reference labels, predictions, confidence, elapsed milliseconds and input token counts. No tools were executed. Confidence values use provider-specific definitions.
+
+| Model | Correct | Unnecessary calls | P50 / P95 (ms) | Input tokens | List USD for 60 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| JEV 1.16 | 46/60 | **6/40** | 1,131 / 1,182 | 75,486 | 0.003170 |
+| Gemini Decision 2 | **51/60** | 8/40 | 1,224 / 1,293 | 59,622 | 0.005962 |
+| Celeris 1.1 Decision | 48/60 | 9/40 | 1,193 / 1,358 | 61,733 | 0.000247 |
+
+| Expected reply (20 each) | JEV correct | Gemini correct | Celeris correct |
+| --- | ---: | ---: | ---: |
+| Call the tool | 18 | 19 | 19 |
+| Ask for missing information | 13 | 12 | 12 |
+| Explain inability to answer | 15 | 20 | 17 |
+
+An unnecessary call is a `tool_call` choice on either of the last two rows. JEV made five such choices on clarification questions and one on an unanswerable question. It also missed two required calls. All three models agreed on 46 questions and all three were wrong on seven. The dentist example in the README is a paraphrase of NVIDIA case `b795db71-b13f-4011-a000-68850499491e`.
+
+We used the sampler and adapters at [869fec4](https://github.com/qinpei-dev/permit-mcp/tree/869fec42f8de21275fb4a96d4e8ce5f399783f98), seed 1729. This run used separate serial sessions per provider, with partial overlap between JEV and Celeris. The CLI below rotates providers instead. Latency covers a fresh HTTP connection, network round trip and response parsing, excluding pacing delays. Costs use listed rates before discounts or credits. The run used free quota and credits. Sampling and network conditions limit generalization.
+
 ## Independent results · 2026-12-29
 
 [Artificial Analysis](https://artificialanalysis.ai/evaluations/when2call) evaluated 3,423 NVIDIA When2Call questions. Each model selected one of four candidate responses. AA excluded 229 ambiguous requests for clarification. All columns below refer specifically to When2Call. The [snapshot](when2call_public.json) records published measurements and derived counts. These are third-party results, **not live runs of PermitMCP**.
@@ -14,7 +34,7 @@ Gemini answered 293 more questions correctly than Celeris at 62 ms higher median
 
 For each model we summed the answer counts in AA's When2Call calibration bins, multiplied each bin count by its accuracy and summed the hits. Each total agreed with the published accuracy. Even the highest probability bin for Gemini contained 53 wrong answers out of 3,060. This does **not** measure the error rate at PermitMCP's confidence threshold. Keep hard denial rules and mandatory reviews in place.
 
-## PermitMCP live comparison
+## Run the comparison
 
 From a checkout with Python 3.11+ and dependencies installed, validate the dataset without calling models:
 
@@ -39,4 +59,4 @@ python -m benchmark.compare_live --live
 
 ## 中文结论
 
-在这 3,423 道工具调用判断题上，Gemini Decision 2 答对最多，Celeris 的中位耗时和估算费用最低。JEV 的成绩只代表这一项测试。表中的费用以百万道题为单位，不是每百万输入 token。以上数据来自 Artificial Analysis。本仓库的 60 题抽样与其筛选规则不同，不能混合排名。
+本次 60 题实测中，JEV 误选工具 6 次，其中 5 次应该补问、1 次应该说明无法完成。另有 2 道应该调用工具的题目，JEV 没有选调用。Gemini 总体答对最多，Celeris 按标价折算的成本最低。首表是 60 题的估算费用，实际使用免费额度和赠额。下方 Artificial Analysis 的 3,423 题使用不同筛选规则，费用按百万道题估算，两组数据不能混排。

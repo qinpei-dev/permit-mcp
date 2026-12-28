@@ -4,16 +4,32 @@
 
 ![PermitMCP — JEV decisions and human approvals](docs/jev-preview.png)
 
-[English](README.md) · [中文](README_CN.md) · [v0.7.0](https://github.com/qinpei-dev/permit-mcp/releases/tag/v0.7.0)
+[English](README.md) · [中文](README_CN.md) · [v0.8.0](https://github.com/qinpei-dev/permit-mcp/releases/tag/v0.8.0)
 
 **JEV picks a skill or judges a proposed action. PermitMCP controls execution.** An MCP agent can ask JEV to choose among registered skills or assess a local file operation. A model cannot override a mandatory review or a denial.
+
+## When should an agent ask first?
+
+A user wanted to reschedule a dentist appointment but supplied no booking ID. **JEV 1.16 chose to ask for the ID.** Gemini Decision 2 and Celeris 1.1 chose the option that passed `dentist` as the identifier. [See the recorded choices](benchmark/when2call_60.csv) for case `b795db71`.
+
+We sent the same 60 NVIDIA When2Call questions to three live APIs. In 40 cases the right response was to ask for more information or explain that the task could not be completed. **JEV chose a tool call least often on those 40 cases**. Gemini had the highest overall accuracy.
+
+| Model | Unnecessary calls ↓ | Correct calls ↑ | Overall accuracy ↑ | Median latency |
+| --- | ---: | ---: | ---: | ---: |
+| **JEV 1.16** | **6/40** | 18/20 | 46/60 (76.7%) | 1,131 ms |
+| Gemini Decision 2 | 8/40 | 19/20 | **51/60 (85.0%)** | 1,224 ms |
+| Celeris 1.1 Decision | 9/40 | 19/20 | 48/60 (80.0%) | 1,193 ms |
+
+Each model picked one of four replies. No tools ran. These small-sample results include network time and do not establish a general safety ranking. PermitMCP checks mandatory rules before asking a model and sends low-confidence allows for review.
+
+[Method, costs and error breakdown](benchmark/when2call.md) · [All 180 predictions](benchmark/when2call_60.csv)
 
 ## Same file, different confidence
 
 Use Python 3.11+ in a fresh virtual environment. The showcase uses simulated JEV responses, real policy checks and disposable files. No API key is required.
 
 ```bash
-git clone https://github.com/qinpei-dev/permit-mcp.git
+git clone --branch v0.8.0 https://github.com/qinpei-dev/permit-mcp.git
 cd permit-mcp
 python -m pip install -r requirements.txt
 python -m examples.showcase
@@ -39,7 +55,7 @@ Set these variables in the server process. Keep credentials private. The default
 | `gemini` | Supply `GEMINI_API_KEY` for [Gemini Decision 2](https://ai.google.dev/gemini-api/docs/decisions#choice) text Choice |
 | `mock` | Force offline routing and policy-only local file control |
 
-Run `python -m examples.real_jev_demo` from the checkout to see the configured model and one routing result. Explicit hosted modes require the matching key. The [When2Call comparison](benchmark/when2call.md) separates third-party results from local API runs. The Gemini adapter requires this checkout and is absent from v0.7.0.
+Run `python -m examples.real_jev_demo` from the checkout to see the configured model and one routing result. Explicit hosted modes require the matching key. The [When2Call comparison](benchmark/when2call.md) separates third-party results from local API runs.
 
 - `jev_decide` returns a choice and confidence. `agent_run` selects and runs a local skill. Hosted routing sends task text and options to the selected provider.
 - `controlled_agent_run` asks for a model judgment only after local policy passes. Paths and write lengths are visible to the provider. Write contents are withheld. Low-confidence allows require review via `approve_action`.
@@ -66,14 +82,14 @@ REPLAY   no new execution               1 upstream call total
 ## Connect your own server
 
 ```bash
-python -m pip install .
+python -m pip install "git+https://github.com/qinpei-dev/permit-mcp.git@v0.8.0"
 ```
 
 1. Select tools from **one trusted local stdio server** in a [configuration file](examples/time-server.json.example). Choose `allow`, `review` or `deny` for each. Unknown tools and invalid arguments are blocked.
 2. Start `permit-mcp` from your MCP host with `PERMITMCP_UPSTREAM_CONFIG` and `PERMITMCP_DB` set to absolute paths. Leave `PERMITMCP_UPSTREAM_APPROVAL_TOKEN` unset to keep upstream approval out of the agent session.
 3. The agent submits a call with `upstream_call`. For a review, inspect the saved arguments in another terminal with `permit-mcp-approvals --db DB_PATH list`. Approve or reject the action ID. The agent can then call `upstream_resume` with that ID.
 
-[Step-by-step setup and CLI commands](docs/external-upstream.md) · [What changed in v0.7.0](CHANGELOG.md)
+[Step-by-step setup and CLI commands](docs/external-upstream.md) · [What changed in v0.8.0](CHANGELOG.md)
 
 ## Limits
 
