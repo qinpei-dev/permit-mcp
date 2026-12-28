@@ -91,6 +91,10 @@ python -m pip install "git+https://github.com/qinpei-dev/permit-mcp.git@v0.8.0"
 
 [Step-by-step setup and CLI commands](docs/external-upstream.md) · [What changed in v0.8.0](CHANGELOG.md)
 
+[Glama listing](https://glama.ai/mcp/servers/qinpei-dev/permit-mcp) · [MCP Inspector](https://glama.ai/mcp/inspector) · [Report a routing case](https://github.com/qinpei-dev/permit-mcp/issues/new)
+
+Glama may show the original name, `doubao-jev-agent`. Use the tagged setup above for this release. If you find a case where an agent should ask before acting, share a sanitized example and the result you expected.
+
 ## Limits
 
 SQLite keeps requests across restarts. Pending and approved requests expire one hour after creation. Resuming an approved action checks policy again and executes at most once. An interrupted execution is never retried automatically.
