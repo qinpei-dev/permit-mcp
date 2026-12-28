@@ -2,7 +2,7 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.qinpei-dev/permit-mcp",
   "title": "PermitMCP",
-  "description": "Permit-controlled MCP execution for selected local stdio tools",
+  "description": "Local MCP gateway with tool policies, human approval and single-use permits",
   "version": "0.6.0",
   "repository": {
     "url": "https://github.com/qinpei-dev/permit-mcp",
@@ -17,7 +17,7 @@
       "environmentVariables": [
         {"name": "PERMITMCP_UPSTREAM_CONFIG", "description": "Absolute path to trusted local upstream configuration", "isRequired": false, "format": "string"},
         {"name": "PERMITMCP_DB", "description": "Absolute path to the SQLite approval database shared with permit-mcp-approvals", "isRequired": false, "format": "string"},
-        {"name": "PERMITMCP_UPSTREAM_APPROVAL_TOKEN", "description": "Separate private approval secret when using an upstream", "isRequired": false, "format": "string", "isSecret": true}
+        {"name": "PERMITMCP_UPSTREAM_APPROVAL_TOKEN", "description": "Optional secret for in-session upstream approval. Omit for CLI-only review.", "isRequired": false, "format": "string", "isSecret": true}
       ]
     }
   ]

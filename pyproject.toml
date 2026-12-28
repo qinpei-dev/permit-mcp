@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "permit-mcp"
 version = "0.6.0"
-description = "Permit-controlled MCP execution layer"
+description = "Local MCP gateway with tool policies, human approval and single-use permits"
 readme = "README.md"
 requires-python = ">=3.11"
 license = {file = "LICENSE"}
